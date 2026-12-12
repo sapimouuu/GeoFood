@@ -248,17 +248,51 @@ const ResetMapButton = L.Control.extend({
         L.DomEvent.disableClickPropagation(container);
 
         L.DomEvent.on(button, 'click', function () {
-            iconSpan.style.transition = 'transform 0.35s ease';
-            iconSpan.style.transform = 'rotate(-360deg)';
-            setTimeout(() => {
-                iconSpan.style.transition = 'none';
-                iconSpan.style.transform = 'rotate(0deg)';
-            }, 350);
+            iconSpan.classList.remove('is-spinning');
+            void iconSpan.offsetWidth;
+            iconSpan.classList.add('is-spinning');
 
-            map.setBearing(0);
-            map.setView([-3.38, 114.72], 11, { animate: true });
+            requestAnimationFrame(() => {
+                map.setBearing(0);
+                map.closePopup();
+                clearHighlightRestaurantMarker();
+
+                if (searchInput) searchInput.value = '';
+
+                [operationalFilter, priceFilter].forEach(sel => {
+                    if (!sel) return;
+                    sel.value = '';
+                    const wrapper = sel.closest('.select-wrapper');
+                    if (wrapper) {
+                        const trigger = wrapper.querySelector('.custom-select-trigger');
+                        if (trigger && sel.options[0]) {
+                            trigger.textContent = sel.options[0].textContent;
+                        }
+                        wrapper.querySelectorAll('.custom-select-option').forEach((opt, i) => {
+                            opt.classList.toggle('selected', i === 0);
+                        });
+                    }
+                });
+
+                document.querySelectorAll('.region-list button').forEach(btn => {
+                    btn.classList.toggle(
+                        'active',
+                        btn.textContent.trim().toLowerCase() === 'semua wilayah'
+                    );
+                });
+
+                clearUserPosition();
+                resetTampilanSemuaWilayah();
+
+                setTimeout(() => {
+                    if (layerBatasKabBanjar && layerBatasKabBanjar.getBounds().isValid()) {
+                        map.fitBounds(layerBatasKabBanjar.getBounds(), { animate: false });
+                    } else {
+                        map.setView([-3.38, 114.72], 11, { animate: false });
+                    }
+                }, 40);
+            });
         });
-
         return container;
     }
 });
@@ -535,7 +569,6 @@ layerBanjarmasin = L.geoJSON(null, {
                 const el = l.getElement && l.getElement();
                 if (el) el.classList.add('wilayah-timbul');
             });
-            pilihFilterWilayah(item.nama);
         });
 
         item.layer.on('mouseout', resetTampilanSemuaWilayah);

@@ -3209,7 +3209,16 @@ path.wilayah-timbul {
 }
 
 .rm-diluar-buffer {
-    opacity: 0.5 !important;
-    filter: grayscale(50%) blur(0.4px);
+    opacity: 0.7 !important;
+    filter: grayscale(30%) blur(0.3px);
     transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+@keyframes spinResetIcon {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(-360deg); }
+}
+
+.rotate-button .reset-icon.is-spinning {
+    animation: spinResetIcon 0.4s ease;
 }
