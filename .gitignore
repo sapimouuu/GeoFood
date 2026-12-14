@@ -1,0 +1,27 @@
+# VS Code
+.vscode/
+
+# Sistem operasi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment
+.env
+.venv/
+venv/
+
+# File sementara
+*.tmp
+*.log
+
+# Backup
+*.bak
+*.old
+
+# File proyek QGIS
+project_peta.qgz
