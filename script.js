@@ -509,7 +509,7 @@ layerBanjarmasin = L.geoJSON(null, {
         }
     }).addTo(map);
 
-    function pilihFilterWilayah(namaWilayah) {
+    function pilihFilterWilayah(namaWilayah, jalankanUpdate = true) {
         const tombolWilayah = document.querySelectorAll('.region-list button');
         const tombolTarget = Array.from(tombolWilayah).find(
             btn => btn.textContent.trim().toLowerCase() === namaWilayah.toLowerCase()
@@ -518,7 +518,7 @@ layerBanjarmasin = L.geoJSON(null, {
 
         tombolWilayah.forEach(item => item.classList.remove('active'));
         tombolTarget.classList.add('active');
-        updateResults();
+        if (jalankanUpdate) updateResults();
     }
 
     const daftarStyleWilayah = [
@@ -799,10 +799,26 @@ map.on('overlayadd', function (event) {
         popupAnchor: [0, -34]
     });
 
-    function setUserPosition(lat, lng, labelPopup = 'Lokasi Anda Saat Ini') {
+    async function setUserPosition(lat, lng, labelPopup = 'Lokasi Anda Saat Ini') {
+        await batasWilayahSiap;
+        
         userLocation = { lat, lng };
         userLocationLabel = labelPopup;
         const radiusMeter = radiusSlider ? Number(radiusSlider.value) : 200;
+        
+        const titikUser = {
+            type: 'Feature',
+            geometry: {
+                type: 'Point',
+                coordinates: [lng, lat]
+            }
+        };
+        const wilayahUser = deteksiWilayah(titikUser);
+        if (['Banjarmasin', 'Banjarbaru', 'Martapura'].includes(wilayahUser)) {
+            pilihFilterWilayah(wilayahUser, false);
+        } else {
+            pilihFilterWilayah('Semua Wilayah', false);
+        }
 
         if (userMarker) map.removeLayer(userMarker);
         if (userRadiusCircle) map.removeLayer(userRadiusCircle);
