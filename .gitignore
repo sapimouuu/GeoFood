@@ -25,3 +25,6 @@ venv/
 
 # File QGIS (bukan file asli)
 project_peta.qgz
+
+# File scraping
+testscrap.py
