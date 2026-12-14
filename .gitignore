@@ -23,5 +23,5 @@ venv/
 *.bak
 *.old
 
-# File proyek QGIS
+# File QGIS (bukan file asli)
 project_peta.qgz
